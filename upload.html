@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EcoAction – Upload Report</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    /* ── Layout Sidebar & Content ── */
+    body { margin: 0; padding: 0; font-family: 'DM Sans', sans-serif; }
+    .app { display: flex; min-height: 100vh; }
+    #sidebar-container { width: 260px; flex-shrink: 0; }
+    .main { flex-grow: 1; background: #f8faf9; min-width: 0; }
+
+    :root {
+      --green-dark: #1a7a3c;
+      --green-mid: #27ae60;
+      --green-light: #e8f5ed;
+      --white: #ffffff;
+      --text-dark: #1b2e1e;
+      --text-muted: #6b7c72;
+      --border: #d4e8da;
+      --radius: 12px;
+    }
+
+    .form-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 32px 36px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 32px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 14px; outline: none; transition: 0.2s;
+    }
+
+    .field input:focus, .field textarea:focus { border-color: var(--green-mid); }
+
+    /* ── Area Upload & Preview ── */
+    .upload-area {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: #fafcfb;
+      transition: 0.2s;
+      min-height: 160px;
+      text-align: center;
+    }
+
+    .upload-area:hover { border-color: var(--green-mid); background: #f0f9f4; }
+
+    #image-preview {
+      max-width: 100%;
+      max-height: 120px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: none; /* Sembunyikan jika belum ada foto */
+      object-fit: cover;
+    }
+
+    .btn-submit {
+      width: 100%; padding: 16px; background: linear-gradient(135deg, var(--green-mid) 0%, var(--green-dark) 100%);
+      color: #fff; border: none; border-radius: 10px; font-weight: 700; cursor: pointer;
+      margin-top: 20px; transition: 0.2s;
+    }
+
+    .btn-submit:hover { transform: translateY(-2px); }
+    .topbar { padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; }
+    .content { padding: 0 40px 40px 40px; }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <div id="sidebar-container"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1>Welcome back, Sarah!</h1>
+        <p>Track your environmental impact</p>
+      </div>
+      <div class="topbar-right">
+        <div class="user-info" style="display:flex; align-items:center; gap:12px;">
+          <div class="user-text" style="text-align:right;">
+            <div class="user-name" style="font-weight:700;">Sarah Johnson</div>
+            <div class="user-role" style="font-size:12px; color:var(--text-muted);">Eco Contributor</div>
+          </div>
+          <div class="user-avatar" style="width:40px; height:40px; background:var(--green-mid); color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold;">SJ</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <form action="upload_process.php" method="POST" enctype="multipart/form-data">
+        <div class="form-card">
+          <div class="form-grid">
+            <div class="field">
+              <label>Report Title <span style="color:red">*</span></label>
+              <input type="text" name="title" placeholder="Enter title" required />
+            </div>
+
+            <div class="field" style="grid-row: span 2;">
+              <label>Description <span style="color:red">*</span></label>
+              <textarea name="description" placeholder="Describe the issue..." style="height:100%" required></textarea>
+            </div>
+
+            <div class="field">
+              <label>Location <span style="color:red">*</span></label>
+              <input type="text" name="location" placeholder="Address" required />
+            </div>
+
+            <div class="field">
+              <label>Category <span style="color:red">*</span></label>
+              <select name="category" required>
+                <option value="" disabled selected>Select category</option>
+                <option value="Plastic Waste">Plastic Waste</option>
+                <option value="Water Conservation">Water Conservation</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Upload Image</label>
+              <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                <img id="image-preview" src="" alt="Preview" />
+                
+                <div id="upload-instruction">
+                  <p style="margin:0; font-weight:600;">Click to upload or drag and drop</p>
+                  <span style="font-size:12px; color:var(--text-muted);">PNG, JPG up to 10MB</span>
+                </div>
+
+                <input type="file" name="image" id="fileInput" style="display:none" onchange="handleFile(this)" accept="image/*"/>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" name="submit_report" class="btn-submit">Submit Environmental Report</button>
+        </div>
+      </form>
+    </main>
+  </div>
+</div>
+
+<script>
+  // Load sidebar
+  fetch('sidebar.html').then(r => r.text()).then(d => { document.getElementById('sidebar-container').innerHTML = d; });
+
+  // Fungsi Preview Gambar
+  function handleFile(input) {
+    const preview = document.getElementById('image-preview');
+    const instruction = document.getElementById('upload-instruction');
+
+    if (input.files && input.files) {
+      const reader = new FileReader();
+
+      reader.onload = function(e) {
+        preview.src = e.target.result;
+        preview.style.display = 'block'; // Tampilkan gambar
+        instruction.innerHTML = `<p style="font-size:12px; color:#27ae60; margin:0;">File: ${input.files.name}</p><span style="font-size:11px; color:var(--text-muted);">Click to change photo</span>`;
+      };
+
+      reader.readAsDataURL(input.files);
+    }
+  }
+</script>
+
+</body>
+</html>
